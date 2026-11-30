@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dorra Mkadem</title>
+<meta name="description" content="Dorra Mkadem - Full-Stack Engineer and Engineering Team Lead, portfolio.">
+<style>
+/*
+  Layout concept: point-of-sale terminal meets printed receipt. The sticky
+  nav and hero live on a dark terminal screen; content scrolls through
+  printed ticket / menu-board panels — the same materials Dorra's own
+  systems produce (order tickets, digital receipts, menu hierarchies).
+*/
+:root{
+  --ink:#14171A;
+  --ink-soft:#1D2124;
+  --ink-line:#30353A;
+  --paper:#ECE6D8;
+  --paper-card:#F6F2E8;
+  --paper-line:#C9C0AC;
+  --text-dark:#1C1A16;
+  --text-light:#F3EFE4;
+  --accent:#FF7A33;
+  --accent-ink:#1C0D02;
+  --accent-2:#6FEBA6;
+  --muted:#8C8575;
+  --muted-light:#9AA0A6;
+  color-scheme: dark;
+
+  --font-display:'Space Grotesk', 'Arial Narrow', sans-serif;
+  --font-body:'Inter', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', 'Courier New', monospace;
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--ink);
+  color:var(--text-light);
+  font-family:var(--font-body);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0 0 auto;
+  height:env(safe-area-inset-top,0px);
+  z-index:20;
+  background:var(--ink);
+}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;}
+p{margin:0;}
+a{color:inherit;}
+img{max-width:100%;display:block;}
+::selection{background:var(--accent);color:var(--accent-ink);}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+
+.wrap{
+  max-width:1120px;
+  margin-inline:auto;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+}
+
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:.78rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--accent);
+  display:flex;
+  align-items:center;
+  gap:.6em;
+}
+.eyebrow::before{content:"//";opacity:.6;}
+
+/* ---------- barcode divider ---------- */
+.barcode{
+  height:22px;
+  background-image:repeating-linear-gradient(90deg,
+    currentColor 0 2px, transparent 2px 5px,
+    currentColor 5px 6px, transparent 6px 9px,
+    currentColor 9px 12px, transparent 12px 14px,
+    currentColor 14px 15px, transparent 15px 18px);
+  opacity:.5;
+}
+
+/* ---------- nav ---------- */
+.nav{
+  position:sticky;
+  top:env(safe-area-inset-top,0px);
+  z-index:15;
+  background:rgba(20,23,26,.92);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--ink-line);
+}
+.nav .wrap{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  padding-block:.85rem;
+}
+.nav-id{
+  font-family:var(--font-mono);
+  font-weight:600;
+  font-size:.92rem;
+  letter-spacing:.03em;
+  white-space:nowrap;
+}
+.nav-id .cursor{
+  display:inline-block;
+  width:.55em;
+  background:var(--accent);
+  margin-left:.15em;
+  animation:blink 1.1s steps(1) infinite;
+}
+@media (prefers-reduced-motion:reduce){ .nav-id .cursor{animation:none;opacity:1;} }
+@keyframes blink{0%,49%{opacity:1;}50%,100%{opacity:0;}}
+
+.nav-links{
+  display:flex;
+  gap:1.4rem;
+  list-style:none;
+  margin:0;
+  padding:0;
+  font-family:var(--font-mono);
+  font-size:.78rem;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+.nav-links a{
+  text-decoration:none;
+  color:var(--muted-light);
+  padding-block:.2rem;
+  border-bottom:2px solid transparent;
+}
+.nav-links a:hover,.nav-links a.active{
+  color:var(--text-light);
+  border-color:var(--accent);
+}
+.nav-clock{
+  font-family:var(--font-mono);
+  font-size:.74rem;
+  color:var(--muted-light);
+  white-space:nowrap;
+}
+
+/* ---------- sections ---------- */
+section{padding-block:clamp(3rem,7vw,5.5rem);}
+.band-ink{background:var(--ink);color:var(--text-light);}
+.band-paper{background:var(--paper);color:var(--text-dark);}
+.band-paper .eyebrow{color:#B44E1F;}
+.band-paper .barcode{color:var(--text-dark);}
+
+.section-head{
+  display:flex;
+  flex-direction:column;
+  gap:.6rem;
+  margin-bottom:2.4rem;
+  max-width:640px;
+}
+.section-head h2{font-size:clamp(1.6rem,3.4vw,2.3rem);}
+
+/* ---------- hero ---------- */
+.hero{padding-top:clamp(2.6rem,6vw,4rem);}
+.hero .wrap{
+  display:grid;
+  grid-template-columns:230px 1fr;
+  gap:clamp(2rem,5vw,4rem);
+  align-items:start;
+}
+@media (max-width:720px){
+  .hero .wrap{grid-template-columns:1fr;}
+  .badge{margin-inline:auto;}
+}
+
+.badge{
+  width:230px;
+  background:var(--paper-card);
+  color:var(--text-dark);
+  border-radius:14px;
+  padding:1.1rem 1.1rem 0;
+  position:relative;
+  box-shadow:0 18px 40px -16px rgba(0,0,0,.6);
+  transform:rotate(-2.2deg);
+}
+.badge::before{
+  content:"";
+  position:absolute;
+  top:-10px;left:50%;
+  transform:translateX(-50%);
+  width:52px;height:18px;
+  background:var(--ink-soft);
+  border-radius:0 0 10px 10px;
+}
+.badge-photo-ring{
+  width:112px;height:112px;
+  border-radius:50%;
+  margin:1.4rem auto .7rem;
+  padding:4px;
+  background:conic-gradient(var(--accent),var(--accent-2),var(--accent));
+}
+.badge-photo-ring img{
+  width:100%;height:100%;
+  border-radius:50%;
+  object-fit:cover;
+  border:3px solid var(--paper-card);
+}
+.badge-name{font-family:var(--font-display);font-weight:700;font-size:1.05rem;text-align:center;}
+.badge-role{
+  font-family:var(--font-mono);
+  font-size:.66rem;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  text-align:center;
+  color:var(--muted);
+  margin-top:.25rem;
+}
+.badge-id{
+  margin-top:.8rem;
+  font-family:var(--font-mono);
+  font-size:.66rem;
+  letter-spacing:.08em;
+  text-align:center;
+  color:var(--muted);
+  display:flex;
+  justify-content:space-between;
+  border-top:1px dashed var(--paper-line);
+  padding-top:.5rem;
+}
+.badge-stamp{
+  position:absolute;
+  top:10px;right:-10px;
+  width:58px;height:58px;
+  border-radius:50%;
+  border:2px solid var(--accent);
+  color:var(--accent);
+  font-family:var(--font-mono);
+  font-size:.56rem;
+  font-weight:700;
+  letter-spacing:.04em;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  transform:rotate(12deg);
+  background:rgba(255,122,51,.08);
+}
+.badge .barcode{margin:.9rem -1.1rem 0;color:var(--text-dark);}
+
+.hero-copy{padding-top:.3rem;}
+.hero-kicker{
+  font-family:var(--font-mono);
+  font-size:.82rem;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--accent-2);
+  margin-bottom:.9rem;
+}
+.hero h1{
+  font-size:clamp(2rem,4.6vw,3.1rem);
+  line-height:1.08;
+  max-width:14ch;
+}
+.hero h1 .arrow{color:var(--accent);}
+.hero-line{
+  font-family:var(--font-mono);
+  font-size:1rem;
+  color:var(--muted-light);
+  margin-top:1rem;
+}
+.hero-line .cursor{
+  display:inline-block;width:.6em;height:1em;vertical-align:-.15em;
+  background:var(--accent);margin-left:.2em;
+  animation:blink 1.1s steps(1) infinite;
+}
+@media (prefers-reduced-motion:reduce){ .hero-line .cursor{animation:none;} }
+
+.hero-bio{
+  margin-top:1.4rem;
+  max-width:60ch;
+  color:var(--text-light);
+  font-size:1.02rem;
+}
+.hero-cta{
+  display:flex;
+  gap:.9rem;
+  flex-wrap:wrap;
+  margin-top:2rem;
+}
+.btn{
+  font-family:var(--font-mono);
+  font-size:.8rem;
+  letter-spacing:.04em;
+  text-decoration:none;
+  padding:.75rem 1.15rem;
+  border-radius:6px;
+  border:1px solid var(--ink-line);
+  color:var(--text-light);
+  background:var(--ink-soft);
+  transition:border-color .15s ease, transform .15s ease;
+}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px);}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;}
+.btn.primary:hover{filter:brightness(1.06);}
+
+.hero-status{
+  margin-top:1.6rem;
+  font-family:var(--font-mono);
+  font-size:.76rem;
+  color:var(--muted-light);
+  display:flex;
+  gap:.5rem;
+  align-items:center;
+}
+.dot-live{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--accent-2);
+  box-shadow:0 0 0 3px rgba(111,235,166,.18);
+}
+
+/* ---------- tickets (experience) ---------- */
+.tickets{display:flex;flex-direction:column;gap:1.4rem;}
+.ticket{
+  background:var(--paper-card);
+  background-image:
+    radial-gradient(circle 9px at 0 50%, var(--paper) 9px, transparent 9.5px),
+    radial-gradient(circle 9px at 100% 50%, var(--paper) 9px, transparent 9.5px);
+  border:1px solid var(--paper-line);
+  border-radius:4px;
+  padding:1.5rem 1.6rem 1.7rem;
+}
+.ticket-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  flex-wrap:wrap;
+  font-family:var(--font-mono);
+  font-size:.72rem;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.status{
+  padding:.22rem .6rem;
+  border-radius:999px;
+  border:1px solid currentColor;
+  font-weight:600;
+}
+.status.live{color:#8A3E12;background:rgba(255,122,51,.14);}
+.status.done{color:#4B5B4E;background:rgba(75,91,78,.1);}
+.status.archived{color:#6B6456;background:rgba(107,100,86,.1);}
+
+.ticket h3{
+  margin-top:.7rem;
+  font-size:1.25rem;
+  color:var(--text-dark);
+}
+.ticket h3 span{color:var(--muted);font-weight:500;}
+.ticket-meta{
+  font-family:var(--font-mono);
+  font-size:.78rem;
+  color:var(--muted);
+  margin-top:.25rem;
+}
+.ticket-rule{
+  border:none;
+  border-top:1px dashed var(--paper-line);
+  margin:1rem 0;
+}
+.ticket ul{
+  list-style:none;
+  margin:0;padding:0;
+  display:flex;flex-direction:column;gap:.55rem;
+}
+.ticket li{
+  display:flex;
+  gap:.6rem;
+  font-size:.95rem;
+  color:#33302A;
+}
+.ticket li::before{
+  content:"✓";
+  color:#5B7A5E;
+  font-family:var(--font-mono);
+  flex:none;
+}
+
+/* ---------- menu (projects) ---------- */
+.menu-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+  gap:1.2rem;
+}
+.dish{
+  background:var(--ink-soft);
+  border:1px solid var(--ink-line);
+  border-top:3px solid var(--accent);
+  border-radius:8px;
+  padding:1.4rem 1.4rem 1.5rem;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:.7rem;
+  min-width:0;
+}
+.dish-stamp{
+  align-self:flex-start;
+  font-family:var(--font-mono);
+  font-size:.64rem;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  color:var(--accent-2);
+  border:1px solid rgba(111,235,166,.4);
+  border-radius:999px;
+  padding:.2rem .55rem;
+}
+.dish h3{font-size:1.12rem;}
+.dish p{color:var(--muted-light);font-size:.92rem;}
+.dish-tags{
+  display:flex;flex-wrap:wrap;gap:.4rem;
+  margin-top:.3rem;
+}
+.tag{
+  font-family:var(--font-mono);
+  font-size:.68rem;
+  color:var(--text-light);
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--ink-line);
+  border-radius:4px;
+  padding:.2rem .5rem;
+  white-space:nowrap;
+}
+
+/* ---------- demo reel ---------- */
+.reel-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:1.4rem;
+}
+.reel-card{
+  background:var(--paper-card);
+  border:1px solid var(--paper-line);
+  border-radius:10px;
+  padding:.9rem .9rem 1.1rem;
+}
+.reel-frame{
+  border-radius:6px;
+  overflow:hidden;
+  border:1px solid var(--paper-line);
+  background:#0E1113;
+  line-height:0;
+}
+.reel-frame img{width:100%;display:block;}
+.reel-caption{
+  margin-top:.8rem;
+  display:flex;
+  flex-direction:column;
+  gap:.2rem;
+}
+.reel-caption .reel-title{
+  font-family:var(--font-mono);
+  font-size:.78rem;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:#8A3E12;
+  font-weight:600;
+}
+.reel-caption p{
+  font-size:.86rem;
+  color:#4B463C;
+}
+
+/* ---------- stack ---------- */
+.stack-list{display:flex;flex-direction:column;}
+.stack-row{
+  padding-block:1.1rem;
+  border-top:1px dashed var(--paper-line);
+  display:flex;
+  flex-direction:column;
+  gap:.6rem;
+}
+.stack-row:last-child{border-bottom:1px dashed var(--paper-line);}
+.stack-label{
+  font-family:var(--font-mono);
+  font-size:.75rem;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:#8A3E12;
+}
+.stack-tags{display:flex;flex-wrap:wrap;gap:.5rem;}
+.stack-tags .tag{
+  color:var(--text-dark);
+  background:var(--paper-card);
+  border-color:var(--paper-line);
+}
+
+/* ---------- credentials ---------- */
+.cred-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:1.2rem;
+  margin-bottom:2.6rem;
+}
+.stub{
+  background:var(--ink-soft);
+  border:1px solid var(--ink-line);
+  border-radius:8px;
+  padding:1.2rem 1.3rem;
+  background-image:
+    radial-gradient(circle 7px at 0 50%, var(--ink) 7px, transparent 7.5px),
+    radial-gradient(circle 7px at 100% 50%, var(--ink) 7px, transparent 7.5px);
+}
+.stub-kind{
+  font-family:var(--font-mono);
+  font-size:.66rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+.stub h3{font-size:1rem;margin-top:.4rem;}
+.stub p{font-size:.85rem;color:var(--muted-light);margin-top:.25rem;}
+
+.langs{display:flex;flex-direction:column;gap:1rem;max-width:460px;}
+.lang-row{display:flex;flex-direction:column;gap:.4rem;}
+.lang-top{
+  display:flex;justify-content:space-between;
+  font-family:var(--font-mono);
+  font-size:.8rem;
+  color:var(--muted-light);
+}
+.meter{height:7px;border-radius:999px;background:var(--ink-line);overflow:hidden;}
+.meter > span{display:block;height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent));}
+
+/* ---------- contact / footer ---------- */
+.terminal{
+  background:#0E1113;
+  border:1px solid var(--ink-line);
+  border-radius:10px;
+  padding:1.6rem 1.7rem;
+  font-family:var(--font-mono);
+  font-size:.88rem;
+  max-width:640px;
+}
+.term-line{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding-block:.45rem;}
+.term-line + .term-line{border-top:1px solid var(--ink-line);}
+.term-prompt{color:var(--accent-2);flex:none;}
+.term-val{color:var(--text-light);word-break:break-word;}
+.copy-btn{
+  margin-left:auto;
+  font-family:var(--font-mono);
+  font-size:.68rem;
+  color:var(--muted-light);
+  background:transparent;
+  border:1px solid var(--ink-line);
+  border-radius:5px;
+  padding:.3rem .55rem;
+  cursor:pointer;
+}
+.copy-btn:hover{border-color:var(--accent);color:var(--text-light);}
+.copy-btn[data-copied="1"]{color:var(--accent-2);border-color:var(--accent-2);}
+
+footer{padding-block:2.4rem;}
+.foot-note{
+  font-family:var(--font-mono);
+  font-size:.74rem;
+  color:var(--muted);
+  margin-top:1.5rem;
+}
+</style>
+</head>
+<body>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<nav class="nav">
+  <div class="wrap">
+    <div class="nav-id">DM<span class="cursor">&nbsp;</span></div>
+    <ul class="nav-links">
+      <li><a href="#top" data-nav>About</a></li>
+      <li><a href="#experience" data-nav>Experience</a></li>
+      <li><a href="#projects" data-nav>Projects</a></li>
+      <li><a href="#demo" data-nav>Demo</a></li>
+      <li><a href="#stack" data-nav>Stack</a></li>
+      <li><a href="#contact" data-nav>Contact</a></li>
+    </ul>
+    <div class="nav-clock" id="clock">TUN · --:--</div>
+  </div>
+</nav>
+
+<section class="band-ink hero" id="top">
+  <div class="wrap">
+    <div class="badge">
+      <div class="badge-stamp">ACTIVE<br>STAFF</div>
+      <div class="badge-photo-ring">
+        <img src="data:image/jpeg;base64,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" alt="Portrait of Dorra Mkadem">
+      </div>
+      <div class="badge-name">Dorra Mkadem</div>
+      <div class="badge-role">Engineering Team Lead</div>
+      <div class="badge-id"><span>BADGE NO. 09·25</span><span>TUNIS, TN</span></div>
+      <div class="barcode" aria-hidden="true"></div>
+    </div>
+
+    <div class="hero-copy">
+      <div class="hero-kicker">Full-stack engineer / Hospitality tech</div>
+      <h1>Full-Stack Engineer <span class="arrow">→</span> Engineering Team Lead</h1>
+      <p class="hero-line">&gt; building the systems that run restaurants<span class="cursor"></span></p>
+      <p class="hero-bio">I build and lead the backend, frontend, and cloud pieces behind point-of-sale and back-office software — menu and pricing hierarchies, POS integrations, digital receipts, analytics dashboards — and I now lead the team shipping the next generation of that platform.</p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#projects">See the systems I've built ↓</a>
+        <a class="btn" href="#contact">Get in touch ↓</a>
+      </div>
+      <div class="hero-status"><span class="dot-live"></span> Currently: Engineering Team Manager @ ServeShield, Tunis</div>
+    </div>
+  </div>
+</section>
+
+<section class="band-paper" id="experience">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">02 — Order history</span>
+      <h2>Experience, ticket by ticket</h2>
+    </div>
+
+    <div class="tickets">
+      <article class="ticket">
+        <div class="ticket-top">
+          <span>Ticket No. 004</span>
+          <span class="status live">In service</span>
+        </div>
+        <h3>Engineering Team Manager <span>— ServeShield</span></h3>
+        <div class="ticket-meta">August 2026 – Present · Tunis, Tunisia</div>
+        <hr class="ticket-rule">
+        <ul>
+          <li>Lead the engineering team delivering three ServeShield platforms: Slate (Kotlin multi-device POS, Kitchen Display System and tablet software), Unified Portal (Next.js/React operator and merchant portal), and Core API (the Go backend powering both).</li>
+          <li>Authored and enforce the team's Task Review &amp; Pull Request guideline — every engineer's work is tested and personally reviewed and validated before a pull request is opened.</li>
+          <li>Track task ownership and deadlines across the team in Linear, and coordinate work requested directly by company leadership.</li>
+          <li>Drive QA across the product line — structured test scenarios and bug reports covering menu management, pricing, combos, approvals, and conversational ordering.</li>
+        </ul>
+      </article>
+
+      <article class="ticket">
+        <div class="ticket-top">
+          <span>Ticket No. 003</span>
+          <span class="status done">Completed</span>
+        </div>
+        <h3>Technical Lead / Full-Stack Developer <span>— ServeShield</span></h3>
+        <div class="ticket-meta">September 2025 – August 2026 · Tunis, Tunisia</div>
+        <hr class="ticket-rule">
+        <ul>
+          <li>Technical lead and primary developer of LightBanana, ServeShield's hospitality back-office platform (Spring Boot 3, Java 17, MongoDB, Redis), with a three-tier Enterprise → Property → Revenue Center menu and pricing hierarchy.</li>
+          <li>Built a two-way integration with Oracle Hospitality Simphony POS (Configuration, STS Checks and Business Intelligence APIs) using an OIDC/PKCE flow with automatic token refresh.</li>
+          <li>Delivered the digital receipt pipeline (HTML/PDF via iText, delivered by email and SMS), Kitchen Display System package distribution, JWT auth and role-based access control.</li>
+          <li>Built the companion LightBanana Analytics Dashboard (Angular 16, NgRx, Highcharts) with AI-generated insight reports and churn/feedback tracking.</li>
+          <li>Owned the team's git branching and code-review workflow, and the AWS deployment: Docker containers on App Runner and Amplify, images managed in ECR.</li>
+        </ul>
+      </article>
+
+      <article class="ticket">
+        <div class="ticket-top">
+          <span>Ticket No. 002</span>
+          <span class="status done">Completed</span>
+        </div>
+        <h3>Full-Stack Developer Trainee <span>— Allence Tunisia</span></h3>
+        <div class="ticket-meta">October 2024 – January 2025 · Tunis, Tunisia</div>
+        <hr class="ticket-rule">
+        <ul>
+          <li>Built full-stack applications with Python, Chalice (AWS Lambda), Angular and MongoDB in an Agile Scrum environment; code optimization, bug fixing and partial cloud deployment.</li>
+        </ul>
+      </article>
+
+      <article class="ticket">
+        <div class="ticket-top">
+          <span>Ticket No. 001</span>
+          <span class="status archived">Archived</span>
+        </div>
+        <h3>Earlier Experience <span>— GTI · GISICA · WePrint · CNI · STEG</span></h3>
+        <div class="ticket-meta">2019 – 2023 · Tunis, Tunisia</div>
+        <hr class="ticket-rule">
+        <ul>
+          <li>Full-Stack Developer Intern, GTI (2023) — built "Évaluation 360°", a staff evaluation app (Angular, Spring Boot, Oracle, PL/SQL).</li>
+          <li>GIS Technician, GISICA Ltd. (2022–2023) — digitized and classified geographic information system data.</li>
+          <li>Full-Stack Developer Intern, WePrint / CNI / STEG (2019–2022) — web applications for printer fleet, leave and intern management (Spring Boot, Angular, PHP, MySQL, Oracle).</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band-ink" id="projects">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">03 — The menu</span>
+      <h2>Platforms she's shipped</h2>
+    </div>
+
+    <div class="menu-grid">
+      <article class="dish">
+        <span class="dish-stamp">Core platform · built &amp; led</span>
+        <h3>LightBanana / BackOffice</h3>
+        <p>Hospitality back-office platform with a three-tier menu and pricing hierarchy, two-way Oracle Simphony POS integration, digital receipts and KDS package distribution.</p>
+        <div class="dish-tags">
+          <span class="tag">Spring Boot 3</span><span class="tag">Java 17</span><span class="tag">MongoDB</span><span class="tag">Redis</span><span class="tag">Oracle Simphony POS</span><span class="tag">iText</span>
+        </div>
+      </article>
+
+      <article class="dish">
+        <span class="dish-stamp">Analytics · built &amp; led</span>
+        <h3>LightBanana Analytics Dashboard</h3>
+        <p>Companion dashboard for the back-office platform — AI-generated insight reports and customer feedback / churn tracking.</p>
+        <div class="dish-tags">
+          <span class="tag">Angular 16</span><span class="tag">NgRx</span><span class="tag">Highcharts</span>
+        </div>
+      </article>
+
+      <article class="dish">
+        <span class="dish-stamp">In delivery · team-led</span>
+        <h3>Slate</h3>
+        <p>Multi-device point-of-sale: Kitchen Display System and tablet software built for venue operators, across Android and Windows.</p>
+        <div class="dish-tags">
+          <span class="tag">Kotlin Multiplatform</span><span class="tag">Android</span><span class="tag">Windows</span>
+        </div>
+      </article>
+
+      <article class="dish">
+        <span class="dish-stamp">In delivery · team-led</span>
+        <h3>Unified Portal</h3>
+        <p>Operator and merchant portal that unifies venue management, menu publishing and reporting across the platform.</p>
+        <div class="dish-tags">
+          <span class="tag">Next.js 16</span><span class="tag">React 19</span><span class="tag">TypeScript</span><span class="tag">Tailwind</span>
+        </div>
+      </article>
+
+      <article class="dish">
+        <span class="dish-stamp">In delivery · team-led</span>
+        <h3>Core API</h3>
+        <p>Go backend powering Slate and Unified Portal — payments, messaging and data warehousing for the whole product line.</p>
+        <div class="dish-tags">
+          <span class="tag">Go</span><span class="tag">Echo</span><span class="tag">GORM</span><span class="tag">PostgreSQL</span><span class="tag">Stripe</span><span class="tag">Twilio</span><span class="tag">SendGrid</span><span class="tag">Snowflake</span>
+        </div>
+      </article>
+
+      <article class="dish">
+        <span class="dish-stamp">Infrastructure · owned</span>
+        <h3>Cloud &amp; Deployment</h3>
+        <p>Git branching strategy and the AWS deployment pipeline for the whole product line, from commit to production.</p>
+        <div class="dish-tags">
+          <span class="tag">AWS App Runner</span><span class="tag">AWS Amplify</span><span class="tag">ECR</span><span class="tag">Docker</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band-ink" id="demo">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">04 — Demo reel</span>
+      <h2>Caught on camera, mid-build</h2>
+    </div>
+
+    <div class="reel-grid">
+      <article class="reel-card">
+        <div class="reel-frame"><img src="media/unified-portal-tour.gif" alt="Unified Portal walkthrough: sign-in, operator home, menu config, insights report" loading="lazy"></div>
+        <div class="reel-caption">
+          <span class="reel-title">Unified Portal — product tour</span>
+          <p>Sign-in → operator home → POS config (Items / Combos / Structure) → insights report.</p>
+        </div>
+      </article>
+      <article class="reel-card">
+        <div class="reel-frame"><img src="media/venuetech-combo-pos-preview.gif" alt="Burger combo configuration and live POS preview with an item rung onto a check" loading="lazy"></div>
+        <div class="reel-caption">
+          <span class="reel-title">Combo builder + POS preview</span>
+          <p>Expanding a combo meal's groups and guest picks, then ringing an item onto a live check in the preview terminal.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band-paper" id="stack">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">05 — The stack</span>
+      <h2>What's on the line</h2>
+    </div>
+
+    <div class="stack-list">
+      <div class="stack-row">
+        <span class="stack-label">Languages</span>
+        <div class="stack-tags"><span class="tag">Java</span><span class="tag">TypeScript</span><span class="tag">Go</span><span class="tag">Python</span><span class="tag">Kotlin</span><span class="tag">C#</span></div>
+      </div>
+      <div class="stack-row">
+        <span class="stack-label">Backend</span>
+        <div class="stack-tags"><span class="tag">Spring Boot</span><span class="tag">Echo (Go)</span><span class="tag">REST</span><span class="tag">Microservices</span><span class="tag">JWT / OIDC</span></div>
+      </div>
+      <div class="stack-row">
+        <span class="stack-label">Frontend</span>
+        <div class="stack-tags"><span class="tag">Angular</span><span class="tag">React</span><span class="tag">Next.js</span><span class="tag">Tailwind CSS</span></div>
+      </div>
+      <div class="stack-row">
+        <span class="stack-label">Data stores</span>
+        <div class="stack-tags"><span class="tag">MongoDB</span><span class="tag">PostgreSQL</span><span class="tag">MySQL</span><span class="tag">Oracle DB</span><span class="tag">Redis</span></div>
+      </div>
+      <div class="stack-row">
+        <span class="stack-label">Cloud &amp; DevOps</span>
+        <div class="stack-tags"><span class="tag">AWS App Runner</span><span class="tag">AWS Amplify</span><span class="tag">ECR</span><span class="tag">Docker</span><span class="tag">Git</span><span class="tag">CI/CD</span></div>
+      </div>
+      <div class="stack-row">
+        <span class="stack-label">Integrations</span>
+        <div class="stack-tags"><span class="tag">Oracle Hospitality Simphony</span><span class="tag">Stripe</span><span class="tag">Twilio</span><span class="tag">SendGrid</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band-ink" id="credentials">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">06 — Credentials</span>
+      <h2>Education, certifications &amp; languages</h2>
+    </div>
+
+    <div class="cred-grid">
+      <div class="stub">
+        <span class="stub-kind">Education</span>
+        <h3>Engineering Degree, Computer Technologies</h3>
+        <p>ESPRIT, Tunis — 2020 – 2023</p>
+      </div>
+      <div class="stub">
+        <span class="stub-kind">Education</span>
+        <h3>Applied Bachelor's Degree, Computer Technologies</h3>
+        <p>ISET Radès — 2017 – 2020</p>
+      </div>
+      <div class="stub">
+        <span class="stub-kind">Certification</span>
+        <h3>Building LLM Applications With Prompt Engineering</h3>
+        <p>NVIDIA — 2026</p>
+      </div>
+      <div class="stub">
+        <span class="stub-kind">Certification</span>
+        <h3>TOEIC — 880 / 990</h3>
+        <p>English proficiency</p>
+      </div>
+    </div>
+
+    <div class="langs">
+      <div class="lang-row">
+        <div class="lang-top"><span>Arabic</span><span>Native</span></div>
+        <div class="meter"><span style="width:100%"></span></div>
+      </div>
+      <div class="lang-row">
+        <div class="lang-top"><span>French</span><span>Fluent</span></div>
+        <div class="meter"><span style="width:92%"></span></div>
+      </div>
+      <div class="lang-row">
+        <div class="lang-top"><span>English</span><span>Fluent · TOEIC 880/990</span></div>
+        <div class="meter"><span style="width:90%"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band-ink" id="contact">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">07 — Checkout</span>
+      <h2>Let's talk</h2>
+    </div>
+
+    <div class="terminal">
+      <div class="term-line"><span class="term-prompt">&gt;</span><span class="term-val">whoami</span></div>
+      <div class="term-line"><span class="term-prompt">&gt;</span><span class="term-val">Dorra Mkadem — Full-Stack Engineer &amp; Engineering Team Lead, Tunis, Tunisia</span></div>
+      <div class="term-line">
+        <span class="term-prompt">&gt;</span><span class="term-val" id="email-val">mkademdorra@gmail.com</span>
+        <button class="copy-btn" data-copy-target="email-val">Copy</button>
+      </div>
+      <div class="term-line">
+        <span class="term-prompt">&gt;</span><span class="term-val" id="phone-val">+216 24 486 577</span>
+        <button class="copy-btn" data-copy-target="phone-val">Copy</button>
+      </div>
+      <div class="term-line">
+        <span class="term-prompt">&gt;</span>
+        <a class="term-val" href="https://linkedin.com/in/dorra-mkadem" target="_blank" rel="noopener">linkedin.com/in/dorra-mkadem</a>
+      </div>
+    </div>
+
+    <footer>
+      <div class="foot-note">// end of ticket — thanks for scrolling.</div>
+    </footer>
+  </div>
+</section>
+
+<script>
+(function(){
+  function tick(){
+    var el = document.getElementById('clock');
+    if(!el) return;
+    var d = new Date();
+    var hh = String(d.getHours()).padStart(2,'0');
+    var mm = String(d.getMinutes()).padStart(2,'0');
+    el.textContent = 'TUN · ' + hh + ':' + mm;
+  }
+  tick();
+  setInterval(tick, 15000);
+
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var target = document.getElementById(btn.getAttribute('data-copy-target'));
+      if(!target) return;
+      var text = target.textContent.trim();
+      function done(){
+        btn.textContent = 'Copied';
+        btn.setAttribute('data-copied','1');
+        setTimeout(function(){
+          btn.textContent = 'Copy';
+          btn.removeAttribute('data-copied');
+        }, 1600);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, function(){
+          var r = document.createRange();
+          r.selectNodeContents(target);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(r);
+        });
+      }
+    });
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('[data-nav]'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          var id = '#' + entry.target.id;
+          links.forEach(function(a){
+            a.classList.toggle('active', a.getAttribute('href') === id);
+          });
+        }
+      });
+    }, {rootMargin:'-40% 0px -55% 0px'});
+    sections.forEach(function(s){ io.observe(s); });
+  }
+})();
+</script>
+
+</body>
+</html>
